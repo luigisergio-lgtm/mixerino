@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il mixerino: sintonizzati sulla voce di Dio</title>
+<meta name="claude:search" content="Pagina interattiva per un ritiro di Natale con ragazzi: si abbassa il rumore scrivendo i rumori che disturbano e abbassandone il cursore, si gira una manopola su luoghi e momenti (oratorio, amici, famiglia, scuola, fare del bene, eucarestia, confessione) in cui ci si sente sintonizzati, con il genere musicale che si suona. Testi e domande si possono cambiare.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0f1114; --panel:#1a1e24; --panel2:#222831; --line:#2f3640; --ink:#ece9e4; --muted:#b9c1cc; --orange:#ff7a1a; --teal:#2dd4bf; --yellow:#facc15; --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; --sans:"Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: var(--sans); background: radial-gradient(circle at 20% 0%, #1d2229 0%, var(--bg) 60%) fixed; color: var(--ink); line-height: 1.5; min-height: 100vh; }
+  main { max-width: 780px; margin: 0 auto; padding: 22px 16px 60px; }
+  header { border-bottom: 1px solid var(--line); margin-bottom: 8px; padding-bottom: 10px; }
+  h1 { font-size: 2.2rem; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 4px 0 6px; font-family: var(--mono); font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; }
+  h2 { font-family: var(--mono); font-size: .8rem; text-transform: uppercase; letter-spacing: .14em; color: var(--orange); margin: 0 0 10px; font-weight: 600; }
+  p { color: #dfe4ea; margin: 6px 0 10px; }
+  section { background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 16px 0; box-shadow: 0 12px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04); }
+  canvas { width: 100%; height: auto; display: block; background: #0a0c0f; border: 1px solid #2a3038; border-radius: 10px; box-shadow: inset 0 0 30px rgba(0,0,0,.7); }
+  .status { color: var(--muted); font-family: var(--mono); font-size: .8rem; margin: 10px 0 0; min-height: 1.4em; }
+  .status strong { color: var(--teal); font-weight: 600; }
+  button { font-family: var(--mono); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; background: var(--orange); color: #180f07; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 0 #b4530f; }
+  button:active { transform: translateY(2px); box-shadow: 0 2px 0 #b4530f; }
+  button.ghost { background: #252b34; color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+  button.ghost:active { transform: none; }
+  input[type=text], textarea { font: inherit; width: 100%; padding: 9px 11px; border: 1px solid #3a424e; border-radius: 8px; background: #0b0d10; color: var(--ink); }
+  input[type=text]:focus, textarea:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+  label { display: block; margin: 8px 0; color: var(--muted); font-size: .9rem; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+  .card { border: 1px solid #3a4350; border-radius: 12px; padding: 12px 14px; background: #1c2129; }
+  .card h3 { font-family: var(--mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--teal); margin: 0 0 6px; }
+  #noises { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+  .noise { width: 96px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 8px 12px; background: linear-gradient(180deg, #252c36, #15191f); border: 1px solid #3a4350; border-radius: 10px; }
+  .noise .nm { font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; text-align: center; color: var(--ink); min-height: 2.4em; line-height: 1.2; overflow-wrap: anywhere; }
+  .noise .val { font-family: var(--mono); font-size: .8rem; color: var(--yellow); }
+  .noise .track { position: relative; width: 46px; height: 170px; background: #0b0d10; border: 1px solid #2c333d; border-radius: 8px; box-shadow: inset 0 0 14px rgba(0,0,0,.85); }
+  .noise .track::after { content: ""; position: absolute; left: 50%; top: 10px; bottom: 10px; width: 2px; margin-left: -1px; background: #2c333d; border-radius: 1px; }
+  .fader { position: absolute; left: 50%; top: 50%; width: 170px; height: 46px; margin: -23px 0 0 -85px; transform: rotate(-90deg); background: transparent; accent-color: var(--yellow); cursor: pointer; }
+  details { color: var(--muted); font-size: .9rem; margin-top: 18px; }
+  /* Manopola */
+  .stage { background: radial-gradient(circle at 50% 0%, #22504d 0%, #17212a 60%, #121820 100%); border-color: #24423f; overflow: hidden; }
+  .stage h2 { color: var(--teal); }
+  .stage-text { color: #e2ece9; }
+  .stage .card { color: var(--ink); }
+  .knob-box { position: relative; width: min(300px, 86vw); aspect-ratio: 1; margin: 8px auto 4px; }
+  .ring { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed rgba(45,212,191,.3); }
+  .knob { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f7f9fb, #a7b0bb 42%, #3c4450 100%); box-shadow: 0 14px 34px rgba(0,0,0,.6), inset 0 2px 6px rgba(255,255,255,.4); cursor: grab; touch-action: none; transition: transform .25s ease; outline: none; z-index: 2; }
+  .knob:active { cursor: grabbing; }
+  .knob:focus-visible { box-shadow: 0 0 0 4px var(--teal), 0 14px 34px rgba(0,0,0,.6); }
+  .knob .pointer { position: absolute; left: 50%; top: 10px; width: 6px; height: 46px; margin-left: -3px; border-radius: 3px; background: var(--orange); box-shadow: 0 0 10px rgba(255,122,26,.9); }
+  .spoke { position: absolute; inset: 0; pointer-events: none; }
+  .tick { position: absolute; left: 50%; padding: 3px 9px; border-radius: 999px; font-family: var(--mono); font-size: .7rem; line-height: 1.2; white-space: nowrap; color: #f1f7f5; background: rgba(0,0,0,.55); border: 1px solid rgba(45,212,191,.5); pointer-events: auto; cursor: pointer; }
+  .tick.on { color: #180f07; background: var(--orange); border-color: var(--orange); box-shadow: 0 0 12px rgba(255,122,26,.6); }
+  .stage.tuned .knob { box-shadow: 0 0 0 6px rgba(45,212,191,.35), 0 14px 34px rgba(0,0,0,.6), inset 0 2px 6px rgba(255,255,255,.4); }
+  .stage.tuned .ring { border-color: rgba(45,212,191,.9); animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { opacity: .6; } 50% { opacity: 1; } }
+  .dial-name { color: var(--ink); text-align: center; margin: 6px 0 14px; min-height: 1.4em; font-family: var(--mono); font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h2>Il segnale</h2>
+    <canvas id="scope" width="800" height="200" aria-label="Onda del rumore e del segnale"></canvas>
+    <p class="status">Rumore: <strong id="noiseVal"></strong> &middot; Segnale: <strong id="sigVal"></strong></p>
+    <p id="soundHint" class="status">Il suono parte con il primo tocco sulla pagina: il browser non lo fa partire da solo.</p>
+    <button id="soundToggle" class="ghost" type="button">Spegni il suono</button>
+  </section>
+
+  <section>
+    <h2>1. Abbassa il rumore</h2>
+    <p>Scrivi i rumori che ti tengono lontano dall'ascolto, uno alla volta, e premi Invio. Poi abbassa il cursore sotto ciascuno: più lo abbassi, meno lo senti, e il segnale si fa più chiaro.</p>
+    <div id="noises"></div>
+    <label>Scrivi un rumore (poi premi Invio)
+      <input id="customNoise" type="text" maxlength="60" placeholder="Scrivi il tuo rumore">
+    </label>
+  </section>
+
+  <section class="stage" id="stage">
+    <h2>2. Sintonizzati su luoghi e momenti</h2>
+    <p class="stage-text">Gira la manopola sul luogo dove ti senti sintonizzato. Scrivi dove, quando e come, e il genere, oppure un cantante o un gruppo che ti piace: quando la manopola passa su quel luogo, senti lo stile che gli corrisponde. Il segnale sale quando su quel luogo hai scritto qualcosa, anche solo il genere.</p>
+    <div id="knobBox" class="knob-box">
+      <div class="ring"></div>
+      <div id="knob" class="knob" tabindex="0" role="slider" aria-label="Manopola dei luoghi" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
+        <div class="pointer"></div>
+      </div>
+    </div>
+    <p id="dialName" class="dial-name"></p>
+    <input id="dial" type="range" min="0" max="7" step="1" value="0" hidden>
+    <div id="places" class="grid"></div>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  // Testi modificabili dall'animatore.
+  const CONFIG = {
+    noises: [],
+    places: ["Oratorio", "Amici", "Famiglia", "Scuola", "Fare del bene", "Eucarestia", "Confessione", "Altro"],
+    // Cantanti e gruppi collegati a uno stile: si possono aggiungere nomi in minuscolo.
+    artists: {
+      rock: ["led zeppelin", "queen", "nirvana", "ac/dc", "pink floyd", "rolling stones", "beatles", "metallica", "guns n' roses", "foo fighters", "green day", "linkin park", "red hot chili peppers", "u2", "imagine dragons", "coldplay", "oasis", "radiohead", "the cure", "arctic monkeys", "maneskin", "måneskin", "litfiba", "vasco rossi", "ligabue", "bon jovi", "aerosmith", "the doors", "jimi hendrix", "deep purple", "dire straits", "scorpions", "blink-182", "my chemical romance", "paramore", "evanescence", "system of a down", "the offspring", "sum 41", "fall out boy", "the killers", "kings of leon", "the strokes", "the 1975", "greta van fleet", "twenty one pilots", "ramones", "the clash", "iron maiden", "black sabbath"],
+      rap: ["eminem", "2pac", "tupac", "kendrick lamar", "drake", "post malone", "nicki minaj", "cardi b", "j. cole", "lil nas x", "ice spice", "kanye west", "jay-z", "snoop dogg", "lil wayne", "chance the rapper", "run the jewels", "beastie boys", "public enemy", "gemitaiz", "marracash", "ghali", "sfera ebbasta", "salmo", "ernia", "shiva", "rkomi", "irama", "baby gang", "noyz narcos", "ghemon", "coez", "pequeno"],
+      elettronica: ["daft punk", "avicii", "david guetta", "calvin harris", "the chemical brothers", "deadmau5", "martin garrix", "alan walker", "marshmello", "skrillex", "the prodigy", "justice", "swedish house mafia", "tiesto", "tiësto", "afrojack", "robin schulz", "fred again", "bob sinclar", "gigi d'agostino", "benny benassi", "eiffel 65", "gabry ponte", "fatboy slim", "meduza", "dj snake", "aphex twin", "kraftwerk", "massive attack"],
+      jazz: ["miles davis", "chet baker", "louis armstrong", "ella fitzgerald", "john coltrane", "nina simone", "duke ellington", "billie holiday", "thelonious monk", "dave brubeck", "norah jones", "diana krall", "herbie hancock", "charlie parker", "stan getz", "sade", "amy winehouse", "aretha franklin", "ray charles", "stevie wonder", "marvin gaye", "otis redding", "etta james", "b.b. king", "muddy waters", "jamiroquai", "pino daniele", "fred buscaglione", "renato carosone"],
+      classica: ["mozart", "beethoven", "bach", "vivaldi", "chopin", "verdi", "puccini", "strauss", "tchaikovsky", "debussy", "rossini", "schubert", "handel", "mahler", "brahms", "liszt", "rachmaninoff", "satie", "ravel", "haydn", "dvorak", "paganini", "bizet", "wagner", "grieg", "bocelli", "einaudi", "yiruma", "max richter", "hans zimmer"],
+      reggae: ["bob marley", "peter tosh", "ziggy marley", "damian marley", "jimmy cliff", "sud sound system", "africa unite", "alborosie", "sean paul", "shaggy", "ub40", "inner circle", "madness", "the specials", "popcaan"],
+      folk: ["bob dylan", "simon & garfunkel", "de andr", "francesco guccini", "guccini", "joni mitchell", "francesco de gregori", "de gregori", "vinicio capossela", "daniele silvestri", "eugenio finardi", "giorgio gaber", "ivano fossati", "lucio dalla", "paolo conte", "ben harper", "jack johnson", "james taylor", "bon iver", "fleet foxes", "mumford & sons", "passenger", "john denver", "cat stevens", "nick drake", "leonard cohen", "neil young", "niccolò fabi"],
+      pop: ["taylor swift", "michael jackson", "madonna", "dua lipa", "beyonc", "ariana grande", "billie eilish", "the weeknd", "harry styles", "olivia rodrigo", "sabrina carpenter", "charli xcx", "justin bieber", "ed sheeran", "bruno mars", "rihanna", "lady gaga", "katy perry", "shakira", "adele", "one direction", "bts", "blackpink", "stray kids", "twice", "maroon 5", "the kid laroi", "ava max", "miley cyrus", "selena gomez", "camila cabello", "shawn mendes", "charlie puth", "elodie", "annalisa", "marco mengoni", "emma marrone", "blanco", "mahmood", "sangiovanni", "tiziano ferro", "laura pausini", "eros ramazzotti", "giorgia", "elisa", "max pezzali", "jovanotti", "cesare cremonini", "gazzelle", "francesca michielin", "alessandra amoroso", "pooh", "zero assoluto", "lucio battisti", "gino paoli", "gianni morandi", "renato zero", "angelina mango", "seventeen", "nct", "enhypen", "newjeans", "le sserafim", "aespa", "itzy", "ateez", "red velvet", "shinee", "big bang", "super junior", "tomorrow x together", "girls' generation", "kep1er"],
+    },
+  };
+
+  const $ = id => document.getElementById(id);
+  let noises = [];
+  let dialIdx = 0;
+  let audioTried = false, soundOff = false;
+  let ac = null, noiseGain = null, musicOut = null, noiseBuf = null, loopTimer = null;
+
+  function activeNoiseRatio() {
+    if (!noises.length) return 1;
+    return noises.reduce((sum, n) => sum + n.level, 0) / noises.length;
+  }
+  function tunedHere() {
+    const el = $('pl-' + dialIdx);
+    const gen = $('genre' + dialIdx);
+    return !!((el && el.value.trim()) || (gen && gen.value.trim()));
+  }
+  function signalLevel() {
+    const offRatio = noises.length ? 1 - activeNoiseRatio() : 0;
+    return Math.min(1, 0.2 + 0.4 * offRatio + (tunedHere() ? 0.3 : 0));
+  }
+  function update() {
+    $('noiseVal').textContent = Math.round(activeNoiseRatio() * 100) + '%';
+    $('sigVal').textContent = Math.round(signalLevel() * 100) + '%';
+    applyAudio();
+  }
+
+  // Audio: fruscio del rumore, e lo stile musicale del luogo sulla manopola.
+  function startAudio() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      ac = new Ctx();
+      const len = ac.sampleRate * 2;
+      noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const src = ac.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
+      noiseGain = ac.createGain();
+      noiseGain.gain.value = 0;
+      const hiss = ac.createBiquadFilter();
+      hiss.type = 'bandpass';
+      hiss.frequency.value = 3200;
+      hiss.Q.value = 1.6;
+      src.connect(hiss).connect(noiseGain).connect(ac.destination);
+      src.start();
+      musicOut = ac.createGain();
+      musicOut.gain.value = 0.3;
+      musicOut.connect(ac.destination);
+      setInterval(crackle, 90);
+      applyAudio();
+      return true;
+    } catch (e) {
+      ac = null;
+      return false;
+    }
+  }
+  function crackle() {
+    if (!ac || Math.random() < 0.2) return;
+    const len = Math.floor(ac.sampleRate * 0.012);
+    const b = ac.createBuffer(1, len, ac.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const s = ac.createBufferSource();
+    s.buffer = b;
+    const g = ac.createGain();
+    g.gain.value = activeNoiseRatio() * 0.5;
+    s.connect(g).connect(ac.destination);
+    s.start();
+  }
+  function applyAudio() {
+    if (!ac) return;
+    noiseGain.gain.setTargetAtTime(activeNoiseRatio() * 0.55, ac.currentTime, 0.3);
+  }
+  function tone(freq, type, dur, vol, t, cutoff) {
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    const f = ac.createBiquadFilter();
+    o.type = type;
+    o.frequency.value = freq;
+    f.type = 'lowpass';
+    f.frequency.value = cutoff || 2000;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f).connect(g).connect(musicOut);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+  function hit(kind, t) {
+    if (kind === 'kick') {
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.frequency.setValueAtTime(140, t);
+      o.frequency.exponentialRampToValueAtTime(40, t + 0.15);
+      g.gain.setValueAtTime(0.9, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      o.connect(g).connect(musicOut);
+      o.start(t);
+      o.stop(t + 0.25);
+      return;
+    }
+    const s = ac.createBufferSource();
+    const f = ac.createBiquadFilter();
+    const g = ac.createGain();
+    const dur = kind === 'hat' ? 0.05 : kind === 'crash' ? 0.8 : 0.18;
+    s.buffer = noiseBuf;
+    f.type = 'highpass';
+    f.frequency.value = kind === 'hat' ? 7000 : kind === 'crash' ? 5000 : 1800;
+    g.gain.setValueAtTime(kind === 'hat' ? 0.25 : kind === 'crash' ? 0.18 : 0.5, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f).connect(g).connect(musicOut);
+    s.start(t, Math.random() * 1.5, dur);
+  }
+
+  // Stili sintetici: un'impronta del genere, non una registrazione.
+  const STYLES = {
+    rock: { ms: 240, play(n, t) {
+      const s = n % 8;
+      if (s === 0 || s === 4) hit('kick', t);
+      if (s === 2 || s === 6) hit('snare', t);
+      if (s % 2 === 1) hit('hat', t);
+      if (s === 0) hit('crash', t);
+      if (s % 2 === 0) {
+        const root = [82.41, 73.42, 98.00, 87.31][Math.floor(n / 8) % 4];
+        [root, root * 1.5, root * 2].forEach(f => tone(f, 'sawtooth', 0.28, 0.07, t, 700));
+      }
+    } },
+    rap: { ms: 200, play(n, t) {
+      const s = n % 16;
+      if (s === 0 || s === 7 || s === 10) hit('kick', t);
+      if (s === 4 || s === 12) hit('snare', t);
+      if (s % 2 === 0) hit('hat', t);
+      if (s === 0 || s === 10) tone(55, 'sine', 0.5, 0.35, t, 300);
+    } },
+    elettronica: { ms: 125, play(n, t) {
+      const s = n % 16;
+      if (s % 4 === 0) hit('kick', t);
+      if (s % 4 === 2) hit('hat', t);
+      if (s === 0 || s === 8) tone(Math.floor(n / 16) % 2 ? 110 : 130.81, 'square', 0.9, 0.08, t, 900);
+    } },
+    jazz: { ms: 250, play(n, t) {
+      const s = n % 4;
+      if (s === 0) tone([98, 110, 123.47, 130.81][Math.floor(n / 4) % 4], 'triangle', 0.35, 0.22, t, 800);
+      if (s === 2) hit('hat', t);
+      if (n % 8 === 3) [246.94, 293.66, 369.99].forEach(f => tone(f, 'sine', 0.3, 0.05, t, 1500));
+    } },
+    classica: { ms: 500, play(n, t) {
+      if (n % 4 === 0) {
+        const chord = [[261.63, 329.63, 392.00], [246.94, 293.66, 369.99], [220.00, 261.63, 329.63], [196.00, 246.94, 293.66]][Math.floor(n / 4) % 4];
+        chord.forEach(f => tone(f, 'triangle', 1.9, 0.07, t, 1500));
+      }
+      if (n % 2 === 0) tone([523.25, 493.88, 440.00, 392.00][(n / 2) % 4], 'sine', 0.9, 0.05, t, 2000);
+    } },
+    reggae: { ms: 330, play(n, t) {
+      const s = n % 8;
+      if (s === 4) hit('kick', t);
+      if (s === 2 || s === 6) [261.63, 329.63, 392.00].forEach(f => tone(f, 'square', 0.15, 0.04, t, 1200));
+      if (s === 0) tone(65.41, 'sine', 0.5, 0.3, t, 300);
+    } },
+    pop: { ms: 170, play(n, t) {
+      const s = n % 16;
+      if (s % 2 === 0) tone([261.63, 329.63, 392.00, 523.25][(n / 2) % 4], 'triangle', 0.25, 0.1, t, 3000);
+      if (s === 0 || s === 8) hit('kick', t);
+      if (s === 4 || s === 12) hit('snare', t);
+    } },
+    folk: { ms: 400, play(n, t) {
+      const chords = [[196.00, 246.94, 293.66], [261.63, 329.63, 392.00], [220.00, 261.63, 329.63], [196.00, 246.94, 293.66]];
+      const c = chords[Math.floor(n / 4) % 4];
+      if (n % 4 === 0) tone(c[0] / 2, 'sine', 0.9, 0.3, t, 500);
+      c.forEach((f, k) => tone(f, 'sawtooth', 0.35, 0.035, t + k * 0.045, 1400));
+    } }
+  };
+
+  function styleFor(genre) {
+    const g = genre.toLowerCase();
+    for (const style of Object.keys(CONFIG.artists)) {
+      if (CONFIG.artists[style].some(a => g.includes(a))) return STYLES[style];
+    }
+    if (/rock|metal|punk/.test(g)) return STYLES.rock;
+    if (/rap|hip|trap/.test(g)) return STYLES.rap;
+    if (/elettro|techno|house|dance|edm/.test(g)) return STYLES.elettronica;
+    if (/jazz|blues|soul/.test(g)) return STYLES.jazz;
+    if (/classic|orchestr|opera|camera|barocc/.test(g)) return STYLES.classica;
+    if (/reggae|ska|dub/.test(g)) return STYLES.reggae;
+    if (/folk|acustic|cantaut|chitarra/.test(g)) return STYLES.folk;
+    return STYLES.pop;
+  }
+  function stopMusic() {
+    if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
+  }
+  function startMusic(style) {
+    stopMusic();
+    let n = 0;
+    const step = () => {
+      if (!ac || soundOff) return;
+      style.play(n, ac.currentTime + 0.02);
+      n++;
+    };
+    step();
+    loopTimer = setInterval(step, style.ms);
+  }
+  function playPlace() {
+    stopMusic();
+    if (!ac || soundOff) return;
+    const genre = $('genre' + dialIdx).value.trim();
+    if (!genre) return;
+    startMusic(styleFor(genre));
+  }
+
+  function renderNoises() {
+    const box = $('noises');
+    box.innerHTML = '';
+    noises.forEach((n, i) => {
+      const row = document.createElement('div');
+      row.className = 'noise';
+      const name = document.createElement('span');
+      name.className = 'nm';
+      name.textContent = n.label;
+      const val = document.createElement('span');
+      val.className = 'val';
+      val.textContent = Math.round(n.level * 100) + '%';
+      const f = document.createElement('input');
+      f.type = 'range';
+      f.min = '0';
+      f.max = '100';
+      f.step = '1';
+      f.value = String(Math.round(n.level * 100));
+      f.className = 'fader';
+      f.id = 'n-' + i;
+      f.setAttribute('aria-label', 'Quanto lo senti: ' + n.label);
+      f.addEventListener('input', () => {
+        n.level = +f.value / 100;
+        val.textContent = f.value + '%';
+        update();
+      });
+      const track = document.createElement('div');
+      track.className = 'track';
+      track.appendChild(f);
+      row.appendChild(name);
+      row.appendChild(track);
+      row.appendChild(val);
+      box.appendChild(row);
+    });
+  }
+
+  // Manopola rotonda: si trascina, si tocca un luogo, o si usano le frecce.
+  const angleOf = i => -135 + i * (270 / (CONFIG.places.length - 1));
+  function setDial(i) {
+    const next = Math.max(0, Math.min(CONFIG.places.length - 1, i));
+    const changed = next !== dialIdx;
+    dialIdx = next;
+    $('dial').value = dialIdx;
+    const knob = $('knob');
+    knob.style.transform = 'rotate(' + angleOf(dialIdx) + 'deg)';
+    knob.setAttribute('aria-valuenow', dialIdx);
+    knob.setAttribute('aria-valuetext', CONFIG.places[dialIdx]);
+    document.querySelectorAll('.tick').forEach((t, k) => t.classList.toggle('on', k === dialIdx));
+    updateDial();
+    update();
+    if (changed) playPlace();
+  }
+  function pointerIdx(e) {
+    const r = $('knobBox').getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const a = Math.max(-135, Math.min(135, Math.atan2(e.clientX - cx, cy - e.clientY) * 180 / Math.PI));
+    return Math.round((a + 135) / (270 / (CONFIG.places.length - 1)));
+  }
+  function renderTicks() {
+    const R = 128;
+    CONFIG.places.forEach((p, i) => {
+      const a = angleOf(i);
+      const spoke = document.createElement('div');
+      spoke.className = 'spoke';
+      spoke.style.transform = 'rotate(' + a + 'deg)';
+      const t = document.createElement('span');
+      t.className = 'tick';
+      t.textContent = p;
+      t.style.top = 'calc(50% - ' + R + 'px)';
+      t.style.transform = 'translate(-50%, -50%) rotate(' + (-a) + 'deg)';
+      t.addEventListener('click', () => setDial(i));
+      spoke.appendChild(t);
+      $('knobBox').appendChild(spoke);
+    });
+    const knob = $('knob');
+    let dragging = false;
+    knob.addEventListener('pointerdown', e => { dragging = true; knob.setPointerCapture(e.pointerId); setDial(pointerIdx(e)); });
+    knob.addEventListener('pointermove', e => { if (dragging) setDial(pointerIdx(e)); });
+    const release = () => { dragging = false; };
+    knob.addEventListener('pointerup', release);
+    knob.addEventListener('pointercancel', release);
+    knob.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { setDial(dialIdx + 1); e.preventDefault(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { setDial(dialIdx - 1); e.preventDefault(); }
+    });
+  }
+
+  function renderPlaces() {
+    const box = $('places');
+    box.innerHTML = '';
+    CONFIG.places.forEach((p, i) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.id = 'card-' + i;
+      card.innerHTML =
+        '<h3>' + p + '</h3>' +
+        '<label>Dove, quando e come mi sento sintonizzato<textarea id="pl-' + i + '" rows="2"></textarea></label>' +
+        '<label>Il genere, o un cantante o gruppo che ti piace<input id="genre' + i + '" type="text" maxlength="40" placeholder="es. rock, rap, classica"></label>';
+      box.appendChild(card);
+    });
+    CONFIG.places.forEach((p, i) => {
+      $('pl-' + i).addEventListener('input', () => { update(); updateDial(); });
+      $('genre' + i).addEventListener('input', () => { update(); updateDial(); });
+      $('genre' + i).addEventListener('change', () => { if (dialIdx === i) playPlace(); updateDial(); });
+    });
+  }
+
+  function updateDial() {
+    const name = CONFIG.places[dialIdx];
+    document.querySelectorAll('#places .card').forEach((c, i) => {
+      c.style.outline = i === dialIdx ? '2px solid var(--accent)' : 'none';
+    });
+    $('stage').classList.toggle('tuned', tunedHere());
+    const genre = $('genre' + dialIdx).value.trim();
+    $('dialName').textContent = name
+      + (tunedHere() ? ' · sintonizzato' : ' · scrivi dove e quando ti senti sintonizzato')
+      + (genre ? ' · genere: ' + genre : '');
+  }
+
+  function onFirstGesture() {
+    if (!audioTried) {
+      audioTried = true;
+      if (startAudio()) {
+        $('soundHint').textContent = 'Il suono è acceso.';
+        playPlace();
+      } else {
+        $('soundHint').textContent = 'Il suono non è disponibile su questo dispositivo: il mixerino funziona comunque in silenzio.';
+      }
+    }
+    if (ac && !soundOff && ac.state !== 'running') ac.resume().catch(() => {});
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, onFirstGesture, { passive: true }));
+
+  $('soundToggle').addEventListener('click', () => {
+    soundOff = !soundOff;
+    if (ac) {
+      if (soundOff) { ac.suspend(); stopMusic(); }
+      else { ac.resume(); playPlace(); }
+    }
+    $('soundToggle').textContent = soundOff ? 'Accendi il suono' : 'Spegni il suono';
+    $('soundHint').textContent = soundOff ? 'Il suono è spento.' : 'Il suono è acceso.';
+  });
+
+  $('dial').addEventListener('input', () => setDial(+$('dial').value));
+
+  $('customNoise').addEventListener('change', () => {
+    const t = $('customNoise').value.trim();
+    if (!t) return;
+    noises.push({ label: t, level: 1 });
+    $('customNoise').value = '';
+    renderNoises();
+    update();
+  });
+
+  const cv = $('scope'), ctx = cv.getContext('2d');
+  function draw(now) {
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    const noise = activeNoiseRatio(), sig = signalLevel();
+    ctx.strokeStyle = '#9ca3af';
+    ctx.beginPath();
+    for (let x = 0; x < W; x += 3) {
+      const r = Math.sin(x * 12.9898 + now * 0.0037) * 43758.5453;
+      const f = r - Math.floor(r);
+      const y = H / 2 + (f - 0.5) * noise * H * 0.9;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = '#c2410c';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let x = 0; x < W; x += 2) {
+      const y = H / 2 + Math.sin(x * 0.02 + now * 0.002) * sig * H * 0.35;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    requestAnimationFrame(draw);
+  }
+
+  renderNoises();
+  renderPlaces();
+  renderTicks();
+  setDial(0);
+  requestAnimationFrame(draw);
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
